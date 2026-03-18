@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "PrivacyCam Blur & Shield",
+  "version": "1.0.0",
+  "description": "Real-time AI privacy shield for web cameras. Detects faces/hands and replaces backgrounds locally.",
+  "action": {
+    "default_title": "Launch PrivacyCam Secure Window"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "tabs",
+    "storage"
+  ],
+  "icons": {
+    "128": "logo.png"
+  }
+}

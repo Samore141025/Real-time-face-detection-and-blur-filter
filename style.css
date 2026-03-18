@@ -1,0 +1,559 @@
+:root {
+    --bg-color: #0d0f14;
+    --panel-bg: rgba(18, 20, 28, 0.6);
+    --border-color: rgba(255, 255, 255, 0.08);
+    --text-primary: #ffffff;
+    --text-secondary: #9ba1b4;
+    --accent-color: #00e5ff;
+    --accent-hover: #00bfff;
+    --error-color: #fb365a;
+    --success-color: #00e676;
+    --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    font-family: var(--font-family);
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    animation: fadeInBg 1s ease-out;
+}
+
+@keyframes fadeInBg {
+    from { background-color: #000; }
+    to { background-color: var(--bg-color); }
+}
+
+#app-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+#output-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+}
+
+/* Glassmorphism Panels */
+.glass-panel {
+    background: var(--panel-bg);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--border-color);
+    z-index: 10;
+    padding: 1.25rem 2rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-panel:hover {
+    background: rgba(24, 27, 36, 0.75);
+    box-shadow: 0 10px 40px rgba(0, 229, 255, 0.05); /* very soft cyan glow on hover */
+}
+
+/* Animations for Panel Entry */
+.float-in {
+    animation: floatDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transform: translateY(-20px);
+    opacity: 0;
+}
+
+.float-in-bottom {
+    animation: floatUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transform: translateY(20px);
+    opacity: 0;
+}
+
+@keyframes floatDown {
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes floatUp {
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.top-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+}
+
+.bottom-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: none;
+    border-left: none;
+    border-right: none;
+    padding: 0.85rem 2rem;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+}
+
+/* Logo specific styling */
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.logo-image-container {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.logo-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 2;
+    border-radius: 8px;
+    animation: pulseLogo 4s infinite alternate ease-in-out;
+}
+
+@keyframes pulseLogo {
+    0% { filter: drop-shadow(0 0 5px var(--accent-color)); }
+    100% { filter: drop-shadow(0 0 15px var(--accent-color)); }
+}
+
+/* Animated Pulse ring behind logo when protecting */
+.logo-icon-ring {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid var(--accent-color);
+    box-shadow: 0 0 10px var(--accent-color);
+    z-index: 1;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.pulse {
+    animation: expandRing 2s infinite cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes expandRing {
+    0% { transform: scale(0.8); opacity: 1; }
+    100% { transform: scale(2.5); opacity: 0; }
+}
+
+h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    background: linear-gradient(135deg, #ffffff, var(--accent-hover));
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Controls Header */
+.controls {
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+}
+
+/* Floating Action Sidebar */
+.floating-actions {
+    position: absolute;
+    right: 2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    z-index: 20;
+}
+
+.action-btn {
+    background: var(--panel-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    font-size: 1.5rem;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.recording-active {
+    background: rgba(251, 54, 90, 0.4);
+    animation: flashRed 1s infinite;
+}
+
+@keyframes flashRed {
+    0% { box-shadow: 0 0 10px rgba(251, 54, 90, 0.8); border-color: red;}
+    50% { box-shadow: 0 0 25px rgba(251, 54, 90, 1); border-color: red; }
+    100% { box-shadow: 0 0 10px rgba(251, 54, 90, 0.8); border-color: red;}
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.control-group label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+/* Interactive elements glow states */
+.hover-glow {
+    transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.hover-glow:hover {
+    filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.3));
+}
+
+/* Custom Select Dropdown */
+select {
+    background: rgba(0, 0, 0, 0.4);
+    color: white;
+    border: 1px solid var(--border-color);
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+select:focus {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.2);
+    transform: translateY(-1px);
+}
+
+select option {
+    background: var(--bg-color);
+}
+
+/* Range Slider */
+input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 140px;
+    background: transparent;
+}
+
+input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: 18px;
+    width: 18px;
+    border-radius: 50%;
+    background: var(--text-primary);
+    cursor: pointer;
+    margin-top: -7px;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+    transition: transform 0.1s ease, box-shadow 0.2s ease;
+}
+#remote-video {
+    position: absolute;
+    bottom: 80px;
+    right: 20px;
+    width: 250px;
+    height: auto;
+    border-radius: 12px;
+    border: 2px solid var(--accent-color);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7);
+    z-index: 15;
+    background: #000;
+}
+input[type=range]:active::-webkit-slider-thumb, 
+input[type=range]:hover::-webkit-slider-thumb {
+    transform: scale(1.2);
+    box-shadow: 0 0 15px var(--accent-color);
+}
+
+input[type=range]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 4px;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 2px;
+    transition: background 0.3s ease;
+}
+
+input[type=range]:hover::-webkit-slider-runnable-track {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/* Toggle Switch */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 26px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.15);
+    transition: .3s cubic-bezier(0.4, 0.0, 0.2, 1);
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .3s cubic-bezier(0.4, 0.0, 0.2, 1);
+}
+
+input:checked + .slider {
+    background-color: var(--accent-color);
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
+}
+
+input:checked + .slider:before {
+    transform: translateX(22px);
+    background-color: #000;
+}
+
+.slider.round {
+    border-radius: 34px;
+}
+
+.slider.round:before {
+    border-radius: 50%;
+}
+
+/* Status Data */
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--text-secondary);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.status-dot.healthy {
+    background-color: var(--success-color);
+    box-shadow: 0 0 12px rgba(0, 230, 118, 0.7);
+    animation: pulseDot 2s infinite;
+}
+
+@keyframes pulseDot {
+    0% { opacity: 0.8; }
+    50% { opacity: 1; transform: scale(1.1); box-shadow: 0 0 16px rgba(0, 230, 118, 1); }
+    100% { opacity: 0.8; }
+}
+
+.status-dot.error {
+    background-color: var(--error-color);
+    box-shadow: 0 0 12px rgba(251, 54, 90, 0.7);
+}
+
+.fps-badge {
+    font-variant-numeric: tabular-nums;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    color: var(--accent-color);
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+.face-badge {
+    color: var(--text-primary);
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+/* Screen Overlays */
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(13, 15, 20, 0.85); /* Darker backdrop to hide loading */
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+}
+
+.overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.spinner {
+    width: 56px;
+    height: 56px;
+    border: 3px solid rgba(255,255,255,0.05);
+    border-radius: 50%;
+    border-top-color: var(--accent-color);
+    animation: spin 1s cubic-bezier(0.6, 0.1, 0.4, 0.9) infinite;
+    margin-bottom: 2rem;
+    box-shadow: 0 0 20px rgba(0, 229, 255, 0.2);
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.pulse-text {
+    margin-bottom: 0.75rem;
+    font-weight: 500;
+    font-size: 1.5rem;
+    animation: textFlash 1.5s infinite alternate;
+}
+
+@keyframes textFlash {
+    from { opacity: 0.5; filter: drop-shadow(0 0 2px var(--accent-color)); }
+    to { opacity: 1; filter: drop-shadow(0 0 8px var(--accent-color)); }
+}
+
+/* Styled Inputs (For P2P call) */
+.styled-input {
+    width: 100%;
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: white;
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+.styled-button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.styled-button.primary {
+    background: var(--accent-color);
+    color: #000;
+}
+.styled-button.primary:hover {
+    box-shadow: 0 0 15px var(--accent-color);
+}
+
+.styled-button.secondary {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: white;
+}
+.styled-button.secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.call-modal {
+    max-width: 400px;
+    text-align: center;
+    padding: 2rem;
+}
+
+.id-box {
+    background: rgba(0,0,0,0.3);
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px dashed var(--accent-hover);
+}
+
+/* Animations */
+@keyframes pulseGlow {
+    0% { transform: scale(1); opacity: 0.8; box-shadow: 0 0 10px var(--accent-color); }
+    50% { transform: scale(1.1); opacity: 1; box-shadow: 0 0 20px var(--accent-color); }
+    100% { transform: scale(1); opacity: 0.8; box-shadow: 0 0 10px var(--accent-color); }
+}
+
+.overlay p {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+}
+
+.error-icon {
+    font-size: 3.5rem;
+    margin-bottom: 1.5rem;
+    animation: errorShake 0.5s ease-in-out;
+}
+
+@keyframes errorShake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-10px); }
+    40%, 80% { transform: translateX(10px); }
+}
+
+@media (max-width: 820px) {
+    .top-panel {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.5rem;
+    }
+    
+    .controls {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+}

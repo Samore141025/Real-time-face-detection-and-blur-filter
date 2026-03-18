@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrivacyCam Shield</title>
+    <!-- Modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- MediaPipe AI Models (Face, Hands, Selfie Background) -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_detection/face_detection.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    <!-- PeerJS for Secure P2P Call -->
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+</head>
+<body>
+    <div id="boss-key-overlay" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:#ffffff; z-index:999999; flex-direction:column; font-family: sans-serif;">
+        <!-- Fake Spreadsheet look -->
+        <div style="background:#185c37; padding:12px; border-bottom:1px solid #dadce0; display:flex; align-items:center;">
+            <div style="width:24px; height:24px; background:#fff; border-radius:4px; margin-right: 10px;"></div>
+            <div style="color: white; font-weight: 500; font-size: 18px;">Q3 Financial Projections - Saved</div>
+        </div>
+        <div style="display:flex; height: 100%;">
+            <div style="width: 50px; background:#f8f9fa; border-right: 1px solid #dadce0; border-top: 1px solid #dadce0;"></div>
+            <div style="flex:1; background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAAXNSR0IArs4c6QAAACpJREFUKFNjZCASMDKgAnv37v3PQJJh165do1IqRjUQa4aRkRHiK6YyDQBnJwc23H1O2gAAAABJRU5ErkJggg==') repeat; border-top: 1px solid #dadce0;"></div>
+        </div>
+    </div>
+
+    <div id="app-container">
+        <!-- Main canvas for drawing processed frames -->
+        <canvas id="output-canvas"></canvas>
+
+        <!-- Remote Peer Video feed -->
+        <video id="remote-video" autoplay playsinline title="Secure Peer Stream" style="display:none;"></video>
+
+        <!-- Top Control Panel with Glassmorphism -->
+        <header class="glass-panel top-panel float-in">
+            <div class="logo">
+                <div class="logo-image-container">
+                    <img src="./logo.png" alt="PrivacyCam Logo" class="logo-image" />
+                    <div class="logo-icon-ring"></div>
+                </div>
+                <h1>PrivacyCam</h1>
+            </div>
+            
+            <div class="controls">
+                <div class="control-group">
+                    <label>Camera</label>
+                    <select id="camera-select" class="hover-glow">
+                        <option value="">Searching...</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label>Face Blur</label>
+                    <label class="switch hover-glow">
+                        <input type="checkbox" id="privacy-toggle" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="control-group">
+                    <label>Filter Type</label>
+                    <select id="blur-type" class="hover-glow">
+                        <option value="gaussian">Gaussian</option>
+                        <option value="pixelate">Pixelate</option>
+                        <option value="mosaic">Mosaic</option>
+                        <option value="blackout">Solid Blackout</option>
+                        <option value="invert-blur">Inverted Blur</option>
+                        <option value="image">🎭 Deepfake / Image</option>
+                    </select>
+                    <input type="file" id="mask-upload" accept="image/png, image/jpeg, image/webp" style="display:none;">
+                </div>
+
+                <div class="control-group">
+                    <label>Background</label>
+                    <select id="bg-type" class="hover-glow">
+                        <option value="none">Normal</option>
+                        <option value="blur">Blur Room</option>
+                        <option value="black">Hide Room (Black)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label>Voice Changer</label>
+                    <select id="voice-type" class="hover-glow">
+                        <option value="none">Normal</option>
+                        <option value="robot">Robot Mod</option>
+                        <option value="anonymous">Low Anonymous</option>
+                        <option value="radio">Radio/Megaphone</option>
+                        <option value="echo">Echo Chamber</option>
+                        <option value="alien">Alien</option>
+                        <option value="chopper">Helicopter</option>
+                        <option value="underwater">Underwater</option>
+                        <option value="demon">Demon</option>
+                        <option value="telephone">Vintage Telephone</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label>Hand Censor</label>
+                    <label class="switch hover-glow">
+                        <input type="checkbox" id="hand-toggle">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="control-group">
+                    <label>Intensity</label>
+                    <input type="range" id="intensity-slider" class="hover-glow" min="5" max="50" value="20">
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Floating Action Buttons (Right Side) -->
+        <div class="floating-actions float-in">
+            <button id="btn-call" class="action-btn hover-glow" title="Secure P2P Video Call">🔗</button>
+            <button id="btn-pip" class="action-btn hover-glow" title="Picture-in-Picture">🖼️</button>
+            <button id="btn-snapshot" class="action-btn hover-glow" title="Take Anonymous Snapshot">📸</button>
+            <button id="btn-record" class="action-btn hover-glow" title="Record Secure Video">⏺️</button>
+            <button id="btn-mute" class="action-btn hover-glow" title="Toggle Mic Mute (M key)">🎙️</button>
+        </div>
+
+        <!-- Secure Call UI -->
+        <div id="call-overlay" class="overlay">
+            <div class="glass-panel call-modal">
+                <h2 style="margin-bottom: 20px;">Secure P2P Connection</h2>
+                <div class="id-box">
+                    <span>Your ID:</span>
+                    <strong id="my-peer-id" style="color:var(--accent-color); font-family: monospace; font-size: 1.2rem;">Generating...</strong>
+                </div>
+                <p style="margin: 15px 0; color: var(--text-secondary); font-size: 0.9rem;">Send this ID to a friend for an encrypted direct WebRTC connection. No third-party servers.</p>
+                
+                <input type="text" id="peer-id-input" placeholder="Or paste Friend's ID here..." class="styled-input">
+                
+                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+                    <button id="btn-connect" class="styled-button primary">Connect To ID</button>
+                    <button id="btn-close-call-ui" class="styled-button secondary">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Status Bar -->
+        <footer class="glass-panel bottom-panel float-in-bottom">
+            <div class="status-item">
+                <span class="status-dot" id="status-indicator"></span>
+                <span id="status-text" class="text-glow">Initializing...</span>
+            </div>
+            <div class="status-item">
+                <span id="fps-counter" class="fps-badge">0 FPS</span>
+            </div>
+            <div class="status-item">
+                <span id="face-counter" class="face-badge">0 faces | 0 hands</span>
+                <span class="boss-hint" style="margin-left: 15px; font-size: 0.75rem; color: #666; font-style: italic;">*Double-tap ESC to panic*</span>
+            </div>
+        </footer>
+
+        <!-- Initial Loading / Permission Overlay -->
+        <div id="loading-overlay" class="overlay active">
+            <div class="spinner"></div>
+            <h2 class="pulse-text">Waking up AI Multi-Engines...</h2>
+            <p>Please allow Camera & Microphone access to continue.</p>
+        </div>
+        
+        <!-- Error Overlay -->
+        <div id="error-overlay" class="overlay">
+            <div class="error-icon">⚠️</div>
+            <h2 id="error-title">Media Error</h2>
+            <p id="error-message">Unable to access your devices. Please grant permissions and reload.</p>
+        </div>
+    </div>
+
+    <!-- Core App Logic -->
+    <script src="PrivacyBlur.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

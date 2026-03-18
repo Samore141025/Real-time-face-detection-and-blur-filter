@@ -1,0 +1,20 @@
+# Node dependencies (if you ever add bundlers)
+node_modules/
+npm-debug.log
+
+# Mac OS files
+.DS_Store
+
+# Python Local Server caches
+__pycache__/
+*.pyc
+.pyo
+.pyd
+
+# Environment files
+.env
+.env.local
+
+# IDE configurations
+.vscode/
+.idea/
